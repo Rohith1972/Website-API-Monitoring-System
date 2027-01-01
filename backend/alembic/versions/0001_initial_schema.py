@@ -207,7 +207,7 @@ def upgrade() -> None:
             PK,
             sa.Computed(
                 "CASE WHEN status IN ('OPEN', 'INVESTIGATING') THEN monitor_id ELSE NULL END",
-                persisted=True,
+                persisted=False,
             ),
             nullable=True,
         ),

@@ -49,12 +49,13 @@ class Incident(Base):
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     downtime_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
     failed_checks_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
-    # Enforces at most ONE active (OPEN/INVESTIGATING) incident per monitor on MySQL 8.0 & SQLite
+    # Enforces at most ONE active (OPEN/INVESTIGATING) incident per monitor on MySQL 8+/9+ & SQLite.
+    # Must be VIRTUAL (persisted=False) so MySQL allows ON DELETE CASCADE on monitor_id.
     active_monitor_id: Mapped[int | None] = mapped_column(
         PK_TYPE,
         Computed(
             "CASE WHEN status IN ('OPEN', 'INVESTIGATING') THEN monitor_id ELSE NULL END",
-            persisted=True,
+            persisted=False,
         ),
         nullable=True,
     )
