@@ -13,6 +13,7 @@ celery_app = Celery(
     include=[
         "app.workers.health_tasks",
         "app.workers.monitoring_tasks",
+        "app.workers.notification_tasks",
     ],
 )
 

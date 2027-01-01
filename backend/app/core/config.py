@@ -51,6 +51,14 @@ class Settings(BaseSettings):
     monitor_concurrency_limit: int = 20
     allow_private_targets: bool = False
 
+    # SMTP Email notifications
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = "noreply@monitorpulse.local"
+    smtp_use_tls: bool = True
+
     # AI (optional)
     ai_provider: Literal["disabled", "gemini", "groq"] = "disabled"
     gemini_api_key: str = ""

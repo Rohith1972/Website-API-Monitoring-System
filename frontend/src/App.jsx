@@ -8,9 +8,11 @@ import ForgotPassword from './pages/ForgotPassword';
 import Incidents from './pages/Incidents';
 import Login from './pages/Login';
 import Monitors from './pages/Monitors';
+import Notifications from './pages/Notifications';
 import Profile from './pages/Profile';
 import Register from './pages/Register';
 import ResetPassword from './pages/ResetPassword';
+import Settings from './pages/Settings';
 import ProtectedRoute from './routes/ProtectedRoute';
 
 function PlaceholderPage({ title }) {
@@ -50,8 +52,8 @@ export default function App() {
               <Route path="/incidents/:incidentId" element={<PlaceholderPage title="Incident Details" />} />
               <Route path="/analytics" element={<PlaceholderPage title="Analytics" />} />
               <Route path="/reports" element={<PlaceholderPage title="Reports" />} />
-              <Route path="/notifications" element={<PlaceholderPage title="Notifications" />} />
-              <Route path="/settings" element={<PlaceholderPage title="Settings" />} />
+              <Route path="/notifications" element={<Notifications />} />
+              <Route path="/settings" element={<Settings />} />
               <Route path="/profile" element={<Profile />} />
             </Route>
 
