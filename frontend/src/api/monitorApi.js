@@ -12,4 +12,5 @@ export const monitorApi = {
   getResults: (id, params = {}) =>
     axiosClient.get(`/monitors/${id}/results`, { params }).then((r) => r.data),
   getSsl: (id) => axiosClient.get(`/monitors/${id}/ssl`).then((r) => r.data),
+  checkSsl: (id) => axiosClient.post(`/monitors/${id}/ssl/check`).then((r) => r.data),
 };

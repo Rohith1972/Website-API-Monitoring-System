@@ -3,10 +3,13 @@ import AppLayout from './components/layout/AppLayout';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import AddMonitor from './pages/AddMonitor';
+import Analytics from './pages/Analytics';
+import Dashboard from './pages/Dashboard';
 import EditMonitor from './pages/EditMonitor';
 import ForgotPassword from './pages/ForgotPassword';
 import Incidents from './pages/Incidents';
 import Login from './pages/Login';
+import MonitorDetails from './pages/MonitorDetails';
 import Monitors from './pages/Monitors';
 import Notifications from './pages/Notifications';
 import Profile from './pages/Profile';
@@ -43,14 +46,14 @@ export default function App() {
               }
             >
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/dashboard" element={<PlaceholderPage title="Dashboard" />} />
+              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/monitors" element={<Monitors />} />
               <Route path="/monitors/new" element={<AddMonitor />} />
               <Route path="/monitors/:monitorId/edit" element={<EditMonitor />} />
-              <Route path="/monitors/:monitorId" element={<PlaceholderPage title="Monitor Details" />} />
+              <Route path="/monitors/:monitorId" element={<MonitorDetails />} />
               <Route path="/incidents" element={<Incidents />} />
               <Route path="/incidents/:incidentId" element={<PlaceholderPage title="Incident Details" />} />
-              <Route path="/analytics" element={<PlaceholderPage title="Analytics" />} />
+              <Route path="/analytics" element={<Analytics />} />
               <Route path="/reports" element={<PlaceholderPage title="Reports" />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/settings" element={<Settings />} />
