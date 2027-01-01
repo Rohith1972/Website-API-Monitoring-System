@@ -15,6 +15,7 @@ import Monitors from './pages/Monitors';
 import Notifications from './pages/Notifications';
 import Profile from './pages/Profile';
 import Register from './pages/Register';
+import Reports from './pages/Reports';
 import ResetPassword from './pages/ResetPassword';
 import Settings from './pages/Settings';
 import ProtectedRoute from './routes/ProtectedRoute';
@@ -55,7 +56,7 @@ export default function App() {
               <Route path="/incidents" element={<Incidents />} />
               <Route path="/incidents/:incidentId" element={<IncidentDetails />} />
               <Route path="/analytics" element={<Analytics />} />
-              <Route path="/reports" element={<PlaceholderPage title="Reports" />} />
+              <Route path="/reports" element={<Reports />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/profile" element={<Profile />} />
