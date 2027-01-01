@@ -15,6 +15,7 @@ celery_app = Celery(
         "app.workers.monitoring_tasks",
         "app.workers.notification_tasks",
         "app.workers.ssl_tasks",
+        "app.workers.ai_tasks",
     ],
 )
 

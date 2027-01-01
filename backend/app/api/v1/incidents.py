@@ -5,11 +5,17 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
 from app.core.database import get_db
+from app.core.rate_limit import rate_limit
 from app.models.user import User
 from app.repositories import incident_repo
 from app.schemas.common import PaginatedResponse
-from app.schemas.incident import IncidentDetailOut, IncidentOut, IncidentStatusUpdateRequest
-from app.services import incident_service
+from app.schemas.incident import (
+    AiAnalysisOut,
+    IncidentDetailOut,
+    IncidentOut,
+    IncidentStatusUpdateRequest,
+)
+from app.services import ai_analysis_service, incident_service
 
 router = APIRouter(prefix="/incidents", tags=["Incidents"])
 
@@ -64,3 +70,18 @@ def update_incident(
         db, incident_id, current_user.id, payload.status
     )
     return incident_service.serialize_incident(incident, include_ai=True)
+
+
+@router.post(
+    "/{incident_id}/analyze",
+    response_model=AiAnalysisOut,
+    dependencies=[Depends(rate_limit("ai_analyze", max_requests=5, window_seconds=60))],
+)
+def analyze_incident(
+    incident_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AiAnalysisOut:
+    incident = incident_service.get_incident_or_404(db, incident_id, current_user.id)
+    analysis = ai_analysis_service.analyze_incident(db, incident, incident.monitor)
+    return AiAnalysisOut.model_validate(analysis)

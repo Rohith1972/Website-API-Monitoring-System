@@ -7,6 +7,7 @@ import Analytics from './pages/Analytics';
 import Dashboard from './pages/Dashboard';
 import EditMonitor from './pages/EditMonitor';
 import ForgotPassword from './pages/ForgotPassword';
+import IncidentDetails from './pages/IncidentDetails';
 import Incidents from './pages/Incidents';
 import Login from './pages/Login';
 import MonitorDetails from './pages/MonitorDetails';
@@ -52,7 +53,7 @@ export default function App() {
               <Route path="/monitors/:monitorId/edit" element={<EditMonitor />} />
               <Route path="/monitors/:monitorId" element={<MonitorDetails />} />
               <Route path="/incidents" element={<Incidents />} />
-              <Route path="/incidents/:incidentId" element={<PlaceholderPage title="Incident Details" />} />
+              <Route path="/incidents/:incidentId" element={<IncidentDetails />} />
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/reports" element={<PlaceholderPage title="Reports" />} />
               <Route path="/notifications" element={<Notifications />} />
