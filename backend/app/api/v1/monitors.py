@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
 from app.core.database import get_db
+from app.core.rate_limit import rate_limit
+from app.models.monitor_result import MonitorResult
 from app.models.user import User
 from app.repositories import monitor_repo
 from app.schemas.common import PaginatedResponse
@@ -15,7 +17,7 @@ from app.schemas.monitor import (
     MonitorStatusToggleRequest,
     MonitorUpdateRequest,
 )
-from app.services import monitor_service
+from app.services import monitor_service, monitoring_service
 
 router = APIRouter(prefix="/monitors", tags=["Monitors"])
 
@@ -101,6 +103,39 @@ def toggle_status(
         db, monitor_id, current_user.id, payload.is_active
     )
     return monitor_service.serialize_monitor(monitor)
+
+
+@router.post(
+    "/{monitor_id}/test",
+    response_model=MonitorResultOut,
+    dependencies=[Depends(rate_limit("monitor_test", max_requests=10, window_seconds=60))],
+)
+def run_manual_test_check(
+    monitor_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> MonitorResultOut:
+    monitor = monitor_service.get_monitor_or_404(db, monitor_id, current_user.id)
+    config = monitoring_service.build_check_config_from_monitor(monitor)
+    outcome = monitoring_service.run_monitor_check_sync(config)
+    result = MonitorResult(
+        monitor_id=monitor.id,
+        check_source="MANUAL",
+        status=outcome.status,
+        is_eligible=outcome.is_eligible,
+        status_code=outcome.status_code,
+        response_time_ms=outcome.response_time_ms,
+        error_type=outcome.error_type,
+        error_message=outcome.error_message,
+        validation_passed=outcome.validation_passed,
+        validation_detail=outcome.validation_detail,
+        response_size_bytes=outcome.response_size_bytes,
+        checked_at=outcome.checked_at,
+    )
+    db.add(result)
+    db.commit()
+    db.refresh(result)
+    return MonitorResultOut.model_validate(result)
 
 
 @router.get("/{monitor_id}/results", response_model=PaginatedResponse[MonitorResultOut])
