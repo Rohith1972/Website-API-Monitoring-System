@@ -5,6 +5,7 @@ import { ToastProvider } from './context/ToastContext';
 import AddMonitor from './pages/AddMonitor';
 import EditMonitor from './pages/EditMonitor';
 import ForgotPassword from './pages/ForgotPassword';
+import Incidents from './pages/Incidents';
 import Login from './pages/Login';
 import Monitors from './pages/Monitors';
 import Profile from './pages/Profile';
@@ -45,7 +46,8 @@ export default function App() {
               <Route path="/monitors/new" element={<AddMonitor />} />
               <Route path="/monitors/:monitorId/edit" element={<EditMonitor />} />
               <Route path="/monitors/:monitorId" element={<PlaceholderPage title="Monitor Details" />} />
-              <Route path="/incidents" element={<PlaceholderPage title="Incidents" />} />
+              <Route path="/incidents" element={<Incidents />} />
+              <Route path="/incidents/:incidentId" element={<PlaceholderPage title="Incident Details" />} />
               <Route path="/analytics" element={<PlaceholderPage title="Analytics" />} />
               <Route path="/reports" element={<PlaceholderPage title="Reports" />} />
               <Route path="/notifications" element={<PlaceholderPage title="Notifications" />} />

@@ -10,7 +10,7 @@ from app.core.database import SessionLocal
 from app.models.monitor import Monitor
 from app.models.monitor_result import MonitorResult
 from app.models.user import utcnow
-from app.services import monitoring_service
+from app.services import incident_service, monitoring_service
 from app.workers.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
@@ -114,21 +114,23 @@ def process_monitor_check(
     )
     db.add(result)
 
-    # Only eligible checks mutate uptime status and trigger incidents (Phase 7 plugs in here)
-    if outcome.is_eligible and outcome.status in ("UP", "DOWN"):
-        monitor.last_checked_at = outcome.checked_at
-        monitor.last_status_code = outcome.status_code
-        monitor.last_response_time_ms = outcome.response_time_ms
-        if outcome.status == "UP":
-            monitor.current_status = "UP"
-            monitor.consecutive_failures = 0
-        else:
-            monitor.consecutive_failures += 1
-            if monitor.consecutive_failures >= monitor.failure_threshold:
-                monitor.current_status = "DOWN"
-
+    # Atomically evaluate failure thresholds, incident creation, and recovery
+    event_type, incident = incident_service.evaluate_check_result(db, monitor.id, outcome)
     db.commit()
     db.refresh(result)
+
+    # Dispatch notifications ONLY after DB transaction commits (Phase 8 plugs in)
+    if event_type and incident:
+        try:
+            from app.workers.notification_tasks import dispatch_incident_notifications
+
+            dispatch_incident_notifications.apply_async(
+                args=[incident.id, event_type],
+                queue="notifications",
+            )
+        except Exception as exc:
+            logger.warning("Could not enqueue notification task: %s", exc)
+
     return result
 
 
