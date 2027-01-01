@@ -2,8 +2,11 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AppLayout from './components/layout/AppLayout';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import AddMonitor from './pages/AddMonitor';
+import EditMonitor from './pages/EditMonitor';
 import ForgotPassword from './pages/ForgotPassword';
 import Login from './pages/Login';
+import Monitors from './pages/Monitors';
 import Profile from './pages/Profile';
 import Register from './pages/Register';
 import ResetPassword from './pages/ResetPassword';
@@ -38,7 +41,10 @@ export default function App() {
             >
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<PlaceholderPage title="Dashboard" />} />
-              <Route path="/monitors" element={<PlaceholderPage title="Monitors" />} />
+              <Route path="/monitors" element={<Monitors />} />
+              <Route path="/monitors/new" element={<AddMonitor />} />
+              <Route path="/monitors/:monitorId/edit" element={<EditMonitor />} />
+              <Route path="/monitors/:monitorId" element={<PlaceholderPage title="Monitor Details" />} />
               <Route path="/incidents" element={<PlaceholderPage title="Incidents" />} />
               <Route path="/analytics" element={<PlaceholderPage title="Analytics" />} />
               <Route path="/reports" element={<PlaceholderPage title="Reports" />} />
