@@ -1,4 +1,5 @@
 from celery import Celery
+from celery.schedules import crontab
 from kombu import Queue
 
 from app.core.config import get_settings
@@ -11,6 +12,7 @@ celery_app = Celery(
     backend=settings.celery_result_backend,
     include=[
         "app.workers.health_tasks",
+        "app.workers.monitoring_tasks",
     ],
 )
 
@@ -22,7 +24,10 @@ celery_app.conf.update(
     result_serializer="json",
     result_expires=3600,
     task_acks_late=True,
+    task_reject_on_worker_lost=True,
     worker_prefetch_multiplier=1,
+    task_soft_time_limit=45,
+    task_time_limit=60,
     task_default_queue="monitoring",
     task_queues=(
         Queue("monitoring"),
@@ -38,6 +43,16 @@ celery_app.conf.update(
         "app.workers.health_tasks.*": {"queue": "monitoring"},
     },
     beat_schedule={
-        # Phase 6 will register the database-driven monitor dispatcher here
+        "dispatch-due-monitors-every-15s": {
+            "task": "app.workers.monitoring_tasks.dispatch_due_monitors",
+            "schedule": 15.0,
+            "options": {"queue": "monitoring"},
+        },
+        # Phase 9 will register the periodic SSL check dispatcher
+        "placeholder-noop-removed-in-p9": {
+            "task": "app.workers.health_tasks.ping",
+            "schedule": crontab(minute=0, hour="*/6"),
+            "options": {"queue": "monitoring"},
+        },
     },
 )
