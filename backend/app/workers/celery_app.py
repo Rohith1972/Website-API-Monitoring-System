@@ -14,6 +14,7 @@ celery_app = Celery(
         "app.workers.health_tasks",
         "app.workers.monitoring_tasks",
         "app.workers.notification_tasks",
+        "app.workers.ssl_tasks",
     ],
 )
 
@@ -49,11 +50,10 @@ celery_app.conf.update(
             "schedule": 15.0,
             "options": {"queue": "monitoring"},
         },
-        # Phase 9 will register the periodic SSL check dispatcher
-        "placeholder-noop-removed-in-p9": {
-            "task": "app.workers.health_tasks.ping",
+        "dispatch-ssl-checks-every-6h": {
+            "task": "app.workers.ssl_tasks.dispatch_ssl_checks",
             "schedule": crontab(minute=0, hour="*/6"),
-            "options": {"queue": "monitoring"},
+            "options": {"queue": "ssl"},
         },
     },
 )

@@ -1,12 +1,14 @@
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query, Response, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
 from app.core.database import get_db
 from app.core.rate_limit import rate_limit
 from app.models.monitor_result import MonitorResult
+from app.models.ssl_check import SslCheck
 from app.models.user import User
 from app.repositories import monitor_repo
 from app.schemas.common import PaginatedResponse
@@ -17,7 +19,8 @@ from app.schemas.monitor import (
     MonitorStatusToggleRequest,
     MonitorUpdateRequest,
 )
-from app.services import monitor_service, monitoring_service
+from app.schemas.ssl import SslCheckOut
+from app.services import monitor_service, monitoring_service, ssl_service
 
 router = APIRouter(prefix="/monitors", tags=["Monitors"])
 
@@ -136,6 +139,35 @@ def run_manual_test_check(
     db.commit()
     db.refresh(result)
     return MonitorResultOut.model_validate(result)
+
+
+@router.get("/{monitor_id}/ssl", response_model=list[SslCheckOut])
+def get_monitor_ssl_history(
+    monitor_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[SslCheckOut]:
+    monitor_service.get_monitor_or_404(db, monitor_id, current_user.id)
+    rows = list(
+        db.scalars(
+            select(SslCheck)
+            .where(SslCheck.monitor_id == monitor_id)
+            .order_by(SslCheck.checked_at.desc())
+            .limit(20)
+        ).all()
+    )
+    return [SslCheckOut.model_validate(r) for r in rows]
+
+
+@router.post("/{monitor_id}/ssl/check", response_model=SslCheckOut)
+def trigger_ssl_check(
+    monitor_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> SslCheckOut:
+    monitor = monitor_service.get_monitor_or_404(db, monitor_id, current_user.id)
+    result = ssl_service.run_and_store_ssl_check(db, monitor)
+    return SslCheckOut.model_validate(result)
 
 
 @router.get("/{monitor_id}/results", response_model=PaginatedResponse[MonitorResultOut])
