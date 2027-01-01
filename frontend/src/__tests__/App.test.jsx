@@ -1,40 +1,73 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import axiosClient from '../api/axiosClient';
-import App from '../App';
+import { authApi } from '../api/authApi';
+import { AuthProvider } from '../context/AuthContext';
+import ProtectedRoute from '../routes/ProtectedRoute';
 
-vi.mock('../api/axiosClient', () => ({
-  default: {
-    get: vi.fn(),
+vi.mock('../api/authApi', () => ({
+  authApi: {
+    refresh: vi.fn(),
+    login: vi.fn(),
+    register: vi.fn(),
+    logout: vi.fn(),
+    getMe: vi.fn(),
   },
 }));
 
-describe('App setup shell', () => {
-  it('renders MonitorPulse branding and shows API Online when health succeeds', async () => {
-    axiosClient.get.mockResolvedValueOnce({
-      data: {
-        status: 'ok',
-        service: 'MonitorPulse',
-        version: '0.2.0',
-        environment: 'development',
-      },
-    });
+describe('ProtectedRoute', () => {
+  it('redirects unauthenticated users to /login', async () => {
+    authApi.refresh.mockRejectedValueOnce(new Error('No session'));
 
-    render(<App />);
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<div>Login Page</div>} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <div>Secret Dashboard</div>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    );
 
-    expect(screen.getByText('MonitorPulse')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByText('API Online')).toBeInTheDocument();
+      expect(screen.getByText('Login Page')).toBeInTheDocument();
     });
   });
 
-  it('shows API Unreachable when backend health fails', async () => {
-    axiosClient.get.mockRejectedValueOnce(new Error('Network Error'));
+  it('renders protected content for authenticated users', async () => {
+    authApi.refresh.mockResolvedValueOnce({
+      access_token: 'abc',
+      user: { id: 1, email: 'alice@example.com', full_name: 'Alice', role: 'USER' },
+    });
 
-    render(<App />);
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<div>Login Page</div>} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <div>Secret Dashboard</div>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    );
 
     await waitFor(() => {
-      expect(screen.getByText('API Unreachable')).toBeInTheDocument();
+      expect(screen.getByText('Secret Dashboard')).toBeInTheDocument();
     });
   });
 });
