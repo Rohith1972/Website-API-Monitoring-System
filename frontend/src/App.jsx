@@ -9,6 +9,7 @@ import EditMonitor from './pages/EditMonitor';
 import ForgotPassword from './pages/ForgotPassword';
 import IncidentDetails from './pages/IncidentDetails';
 import Incidents from './pages/Incidents';
+import Landing from './pages/Landing';
 import Login from './pages/Login';
 import MonitorDetails from './pages/MonitorDetails';
 import Monitors from './pages/Monitors';
@@ -20,21 +21,13 @@ import ResetPassword from './pages/ResetPassword';
 import Settings from './pages/Settings';
 import ProtectedRoute from './routes/ProtectedRoute';
 
-function PlaceholderPage({ title }) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-8">
-      <h1 className="text-xl font-bold text-slate-900">{title}</h1>
-      <p className="mt-2 text-sm text-slate-500">Module initializing...</p>
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
           <Routes>
+            <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -47,7 +40,6 @@ export default function App() {
                 </ProtectedRoute>
               }
             >
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/monitors" element={<Monitors />} />
               <Route path="/monitors/new" element={<AddMonitor />} />
@@ -62,7 +54,7 @@ export default function App() {
               <Route path="/profile" element={<Profile />} />
             </Route>
 
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AuthProvider>
       </ToastProvider>
