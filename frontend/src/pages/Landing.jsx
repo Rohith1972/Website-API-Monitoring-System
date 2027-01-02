@@ -229,22 +229,73 @@ export default function Landing() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6">
-          <div className="flex items-center gap-2 font-semibold text-slate-800">
-            <Activity className="h-4 w-4 text-brand-600" />
-            <span>MonitorPulse</span>
+      <footer className="bg-slate-900 text-slate-300">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <div className="grid gap-10 md:grid-cols-4">
+            <div className="md:col-span-2">
+              <Link to="/" className="inline-flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white">
+                  <Activity className="h-5 w-5" />
+                </div>
+                <span className="text-lg font-bold tracking-tight text-white">MonitorPulse</span>
+              </Link>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-400">
+                Automated website, REST API, and SSL certificate monitoring with real-time alerts,
+                analytics, and AI-powered incident explanations.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-white">Product</h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
+                <li>
+                  <a href="#how-it-works" className="transition hover:text-white">
+                    How it works
+                  </a>
+                </li>
+                <li>
+                  <Link to="/dashboard" className="transition hover:text-white">
+                    Dashboard
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/monitors" className="transition hover:text-white">
+                    Monitors
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/incidents" className="transition hover:text-white">
+                    Incidents
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-white">Account</h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
+                <li>
+                  <Link to="/login" className="transition hover:text-white">
+                    Login
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/register" className="transition hover:text-white">
+                    Sign up
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/forgot-password" className="transition hover:text-white">
+                    Forgot password
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
-          <div className="flex items-center gap-5">
-            <a href="#how-it-works" className="hover:text-slate-900">
-              How it works
-            </a>
-            <Link to="/login" className="hover:text-slate-900">
-              Login
-            </Link>
-            <Link to="/register" className="hover:text-slate-900">
-              Sign up
-            </Link>
+
+          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row">
+            <p>© {new Date().getFullYear()} MonitorPulse. All rights reserved.</p>
+            <p>React · FastAPI · MySQL · Celery · Redis</p>
           </div>
         </div>
       </footer>
