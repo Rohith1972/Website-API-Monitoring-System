@@ -16,7 +16,7 @@ vi.mock('../api/authApi', () => ({
 }));
 
 describe('Landing page', () => {
-  it('shows marketing hero and Sign in / Start monitoring CTAs for guests', async () => {
+  it('shows How it works, Login, and Sign up buttons for guests', async () => {
     authApi.refresh.mockRejectedValueOnce(new Error('No session'));
 
     render(
@@ -27,14 +27,14 @@ describe('Landing page', () => {
       </MemoryRouter>
     );
 
-    expect(
-      screen.getByText(/know when your services go down/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/start monitoring in 3 simple steps/i)).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByRole('link', { name: /start monitoring/i })).toHaveAttribute(
-        'href',
-        '/register'
-      );
+      const loginLinks = screen.getAllByRole('link', { name: /^login$/i });
+      const signupLinks = screen.getAllByRole('link', { name: /^sign up$/i });
+      expect(loginLinks.length).toBeGreaterThanOrEqual(2);
+      expect(signupLinks.length).toBeGreaterThanOrEqual(2);
+      expect(loginLinks[0]).toHaveAttribute('href', '/login');
+      expect(signupLinks[0]).toHaveAttribute('href', '/register');
     });
   });
 
@@ -53,10 +53,8 @@ describe('Landing page', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole('link', { name: /go to dashboard/i })).toHaveAttribute(
-        'href',
-        '/dashboard'
-      );
+      const dashLinks = screen.getAllByRole('link', { name: /go to dashboard/i });
+      expect(dashLinks[0]).toHaveAttribute('href', '/dashboard');
     });
   });
 });
