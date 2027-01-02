@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { authApi } from '../api/authApi';
@@ -16,8 +16,9 @@ vi.mock('../api/authApi', () => ({
 }));
 
 describe('Landing page', () => {
-  it('shows How it works, Login, and Sign up buttons for guests', async () => {
+  it('shows only hero initially and reveals How it works content on click', async () => {
     authApi.refresh.mockRejectedValueOnce(new Error('No session'));
+    window.HTMLElement.prototype.scrollIntoView = vi.fn();
 
     render(
       <MemoryRouter>
@@ -27,15 +28,22 @@ describe('Landing page', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText(/start monitoring in 3 simple steps/i)).toBeInTheDocument();
+    expect(screen.getByText(/website & api monitoring/i)).toBeInTheDocument();
+    // Hidden initially
+    expect(screen.queryByText(/start monitoring in 3 simple steps/i)).not.toBeInTheDocument();
+
+    // Click "How it works"
+    const howItWorksButtons = screen.getAllByRole('button', { name: /how it works/i });
+    fireEvent.click(howItWorksButtons[0]);
+
     await waitFor(() => {
-      const loginLinks = screen.getAllByRole('link', { name: /^login$/i });
-      const signupLinks = screen.getAllByRole('link', { name: /^sign up$/i });
-      expect(loginLinks.length).toBeGreaterThanOrEqual(2);
-      expect(signupLinks.length).toBeGreaterThanOrEqual(2);
-      expect(loginLinks[0]).toHaveAttribute('href', '/login');
-      expect(signupLinks[0]).toHaveAttribute('href', '/register');
+      expect(screen.getByText(/start monitoring in 3 simple steps/i)).toBeInTheDocument();
     });
+
+    const loginLinks = screen.getAllByRole('link', { name: /^login$/i });
+    const signupLinks = screen.getAllByRole('link', { name: /^sign up$/i });
+    expect(loginLinks[0]).toHaveAttribute('href', '/login');
+    expect(signupLinks[0]).toHaveAttribute('href', '/register');
   });
 
   it('shows Go to Dashboard CTA for signed-in users', async () => {
