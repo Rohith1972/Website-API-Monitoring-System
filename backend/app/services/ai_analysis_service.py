@@ -84,7 +84,7 @@ def _call_gemini(prompt: str, api_key: str, model_name: str, timeout: float) -> 
 
 
 def _call_groq(prompt: str, api_key: str, model_name: str, timeout: float) -> dict[str, Any]:
-    model = model_name or "llama-3.3-70b-versatile"
+    model = model_name or "openai/gpt-oss-120b"
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
     payload = {
@@ -171,7 +171,7 @@ def analyze_incident(
 
     provider = settings.ai_provider
     model_name = settings.ai_model_name or (
-        "gemini-2.0-flash" if provider == "gemini" else "llama-3.3-70b-versatile"
+        "gemini-2.0-flash" if provider == "gemini" else "openai/gpt-oss-120b"
     )
     timeout = float(settings.ai_timeout_seconds)
 

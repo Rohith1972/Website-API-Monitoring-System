@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 const POINTS = [
   'Automatic website, REST API, and SSL certificate checks',
   'Smart incidents with Email, Telegram, Discord & Webhook alerts',
-  'Sanitized AI root-cause analysis powered by Groq or Gemini',
+  'Sanitized AI root-cause analysis for faster debugging',
 ];
 
 export default function AuthLayout({ title, subtitle, children }) {

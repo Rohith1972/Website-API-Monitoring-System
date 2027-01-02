@@ -62,6 +62,7 @@ def test_ai_analysis_fallback_endpoint(client, db_session):
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == "COMPLETED"
-    assert body["provider"] == "fallback"
+    assert "provider" not in body
+    assert "model_name" not in body
     assert len(body["confirmed_facts"]) >= 1
     assert len(body["possible_causes"]) >= 1

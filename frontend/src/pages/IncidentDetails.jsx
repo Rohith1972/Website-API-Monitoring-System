@@ -122,11 +122,7 @@ export default function IncidentDetails() {
           <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
             <Sparkles className="h-4.5 w-4.5 text-brand-600" /> AI Incident Analysis
           </h2>
-          {latestAi && (
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-600">
-              {latestAi.provider} · {latestAi.model_name}
-            </span>
-          )}
+          {latestAi && <StatusBadge status={latestAi.status} />}
         </div>
 
         {!latestAi ? (

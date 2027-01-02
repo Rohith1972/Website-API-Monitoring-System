@@ -43,7 +43,7 @@ const HIGHLIGHTS = [
   { Icon: Bell, label: 'Email, Telegram, Discord & Webhooks' },
   { Icon: ShieldCheck, label: 'SSL Expiry Warnings & SSRF Protection' },
   { Icon: FileText, label: 'Interactive Charts, CSV & PDF Reports' },
-  { Icon: Sparkles, label: 'Optional Groq / Gemini AI Analysis' },
+  { Icon: Sparkles, label: 'AI-Powered Incident Analysis' },
 ];
 
 export default function Landing() {

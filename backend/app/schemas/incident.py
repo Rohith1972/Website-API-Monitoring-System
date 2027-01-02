@@ -9,8 +9,6 @@ class AiAnalysisOut(BaseModel):
 
     id: int
     incident_id: int
-    provider: str
-    model_name: str
     summary: str | None = None
     confirmed_facts: list[str] | None = None
     possible_causes: list[str] | None = None
